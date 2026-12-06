@@ -1,0 +1,19 @@
+# The @argszero/dsh-background-wait-guard bundle patch.
+#
+# It mounts with an empty config. The plugin reads three services at runtime
+# (`jobs`, `subagents`, `schedule`) and degrades to "no owned work" for any of
+# them a profile does not mount, so the row is safe on every composition.
+#
+# To keep the guard installed but silent, set mode to `observe`; to remove the
+# listener entirely, set `disabled: true` on the row:
+#
+#   - set:
+#       - id: background-wait-guard
+#         disabled: true
+#
+# Inside a bundle whose patch already has rows, add the same `insert` entry
+# instead of a second document.
+
+- insert:
+    - id: background-wait-guard
+      name: '@argszero/dsh-background-wait-guard'

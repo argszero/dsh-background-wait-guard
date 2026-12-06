@@ -1,0 +1,63 @@
+{
+  "name": "@argszero/dsh-background-wait-guard",
+  "version": "0.1.0",
+  "description": "Stop a turn from closing on a claimed background wait that has nothing behind it: when the final assistant message says it is waiting for a background job, subagent or scheduled task, but this session owns no running one, the guard steers a notice before the turn ends so the model answers from the result it already has. Answers discussion #15030.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/types/**/*.d.ts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/argszero/dsh-background-wait-guard.git"
+  },
+  "homepage": "https://github.com/argszero/dsh-background-wait-guard#readme",
+  "bugs": {
+    "url": "https://github.com/argszero/dsh-background-wait-guard/issues"
+  },
+  "keywords": [
+    "cordis",
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "guard",
+    "agent-loop",
+    "turn-stopping",
+    "background-job",
+    "subagent",
+    "schedule"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2 || >=4.0.5-alpha.1 <5"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/schemastery": "^3.19.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
