@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { apply, NOTICE, SOURCE_KIND } from '../lib/index.js'
+import { apply, Config, NOTICE, SOURCE_KIND } from '../lib/index.js'
 import { countOwnedWork } from '../lib/work.js'
 
 /** A context double: the two subscriptions, the service registry, and a logger. */
@@ -236,4 +236,15 @@ test('a failing read is reported as unknown, not as zero work', async () => {
     get: name => name === 'subagents' ? { listDescendants: async () => { throw new Error('no store') } } : undefined,
   }, 'session-1')
   assert.equal(work.unknown, true)
+})
+
+test('the hand-written Config schema validates through ~standard', () => {
+  const validate = Config['~standard'].validate
+  assert.equal(Config['~standard'].version, 1)
+  assert.deepEqual(validate(undefined), { value: {} })
+  assert.deepEqual(validate({ mode: 'observe', report: false }), { value: { mode: 'observe', report: false } })
+  // A typo is a string; the schema admits it and normalizeConfig resolves it to steer.
+  assert.deepEqual(validate({ mode: 'stear' }), { value: { mode: 'stear' } })
+  assert.ok(validate({ mode: 7 }).issues)
+  assert.ok(validate('not-an-object').issues)
 })

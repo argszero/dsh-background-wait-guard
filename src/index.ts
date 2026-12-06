@@ -27,7 +27,6 @@
  */
 
 import { randomUUID } from 'node:crypto'
-import z from '@deepseek-ai/schemastery'
 import { assistantText, detectWaitClaim } from './detect.js'
 import { countOwnedWork } from './work.js'
 import type { OwnedWork } from './work.js'
@@ -88,14 +87,49 @@ export interface GuardSettings {
   report?: boolean
 }
 
-/** The schema type this build produces, named so declaration emit stays portable. */
-type ConfigSchema = ReturnType<typeof z.object>
+/** One validation issue in the Standard Schema shape Cordis reads. */
+export interface ConfigIssue {
+  /** Human-readable reason, shown by the loader when the mount fails. */
+  readonly message: string
+}
 
-/** Plugin settings, as the loader parses them. */
-export const Config: ConfigSchema = z.object({
-  mode: z.string().default('steer'),
-  report: z.boolean().default(true),
-})
+/** The plugin's settings schema, in Standard Schema v1 form. */
+export interface ConfigSchema {
+  readonly '~standard': {
+    readonly version: 1
+    readonly vendor: string
+    validate(value: unknown): { readonly value: GuardSettings } | { readonly issues: readonly ConfigIssue[] }
+  }
+}
+
+const fail = (message: string): { readonly issues: readonly ConfigIssue[] } => ({ issues: [{ message }] })
+
+/**
+ * Plugin settings, validated by Cordis through `Config['~standard'].validate`.
+ *
+ * Hand-written rather than imported: the loader entry must not runtime-import a
+ * package the tarball does not ship, and a plain install should not carry a
+ * schema library for two keys.
+ */
+export const Config: ConfigSchema = {
+  '~standard': {
+    version: 1,
+    vendor: 'background-wait-guard',
+    validate(value: unknown) {
+      if (value === undefined || value === null) return { value: {} }
+      if (typeof value !== 'object' || Array.isArray(value)) return fail('config must be an object')
+      const raw = value as Record<string, unknown>
+      if (raw.mode !== undefined && typeof raw.mode !== 'string') return fail('"mode" must be a string')
+      if (raw.report !== undefined && typeof raw.report !== 'boolean') return fail('"report" must be a boolean')
+      return {
+        value: {
+          ...(typeof raw.mode === 'string' ? { mode: raw.mode } : {}),
+          ...(typeof raw.report === 'boolean' ? { report: raw.report } : {}),
+        },
+      }
+    },
+  },
+}
 
 /** Resolved settings. */
 export interface GuardConfig {

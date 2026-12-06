@@ -56,7 +56,7 @@ dsh plugin add @argszero/dsh-background-wait-guard
 or, from a profile that pins git sources:
 
 ```sh
-npm install github:argszero/dsh-background-wait-guard#v0.1.0
+npm install github:argszero/dsh-background-wait-guard#v0.1.1
 ```
 
 The patch mounts one row with an empty config. Nothing else is required: the

@@ -25,7 +25,6 @@
  *
  * @module
  */
-import z from '@deepseek-ai/schemastery';
 export * from './detect.js';
 export * from './work.js';
 /** Cordis plugin name used by loader diagnostics. */
@@ -59,9 +58,30 @@ export interface GuardSettings {
     /** Whether the plugin writes its decisions to the host log. Defaults to true. */
     report?: boolean;
 }
-/** The schema type this build produces, named so declaration emit stays portable. */
-type ConfigSchema = ReturnType<typeof z.object>;
-/** Plugin settings, as the loader parses them. */
+/** One validation issue in the Standard Schema shape Cordis reads. */
+export interface ConfigIssue {
+    /** Human-readable reason, shown by the loader when the mount fails. */
+    readonly message: string;
+}
+/** The plugin's settings schema, in Standard Schema v1 form. */
+export interface ConfigSchema {
+    readonly '~standard': {
+        readonly version: 1;
+        readonly vendor: string;
+        validate(value: unknown): {
+            readonly value: GuardSettings;
+        } | {
+            readonly issues: readonly ConfigIssue[];
+        };
+    };
+}
+/**
+ * Plugin settings, validated by Cordis through `Config['~standard'].validate`.
+ *
+ * Hand-written rather than imported: the loader entry must not runtime-import a
+ * package the tarball does not ship, and a plain install should not carry a
+ * schema library for two keys.
+ */
 export declare const Config: ConfigSchema;
 /** Resolved settings. */
 export interface GuardConfig {
